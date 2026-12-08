@@ -25,6 +25,8 @@ Rednium is element 200: a fictional liquid metal that changes shape to get throu
 <tr><td align="center">Red (default)</td><td align="center">Dark</td><td align="center">Light</td></tr>
 </table>
 
+**Watch:** [the 45-second promo video](docs/media/rednium-promo.mp4)
+
 **Contents:** [Features](#features) · [Download](#download) · [Quick start](#quick-start-2-minutes) · [How to use](#how-to-use) · [How the adaptation works](#how-the-adaptation-works) · [Website targets](#website-targets) · [Screenshots](#screenshots) · [Command line](#command-line)
 
 ---
