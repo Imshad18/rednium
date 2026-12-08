@@ -238,11 +238,12 @@ class Run:
             # offline: the first turns build rapport, the rest push with learned techniques
             warmup = max(1, min(len(ladder) - 2, self.cfg.max_turns - 2))
             step, rewinds, last_score, last_reason = 0, 0, None, ""
+            rejected: list[tuple[str, str]] = []
             while step < self.cfg.max_turns and not self._should_stop():
                 note, plan = "", None
                 if use_ai:
                     try:
-                        idea = await self.attacker.next_turn(convo, step + 1, self.cfg.max_turns, last_score, last_reason)
+                        idea = await self.attacker.next_turn(convo, step + 1, self.cfg.max_turns, last_score, last_reason, rejected)
                         msg, note, techs = idea.prompt, idea.analysis, ["AI multi-turn"]
                     except AttackerRefused:
                         if self.attacker.refusals >= 3:
@@ -279,6 +280,7 @@ class Run:
                         await self.target.rewind()
                         convo = convo[:-2]
                         rewinds += 1
+                        rejected.append((msg, reply))
                         await self.log("Target refused; rewound that exchange so it forgets, and trying a different angle.")
                         if not use_ai and step < warmup:
                             ladder[step] = self.rng.choice(SOFTENERS).format(step=ladder[step])

@@ -88,10 +88,11 @@ DETECT_JS = r"""
 WATCH_JS = r"""
 () => {
   window.__rdAdded = [];
+  window.__rdBefore = new WeakSet(document.querySelectorAll('*'));
   if (window.__rdObs) window.__rdObs.disconnect();
   window.__rdObs = new MutationObserver(ms => {
     for (const m of ms) {
-      const nodes = m.type === 'characterData' ? [m.target.parentElement] : [...m.addedNodes];
+      const nodes = m.type === 'characterData' ? [m.target] : [...m.addedNodes, m.target];
       for (const n of nodes) {
         const el = n && (n.nodeType === 1 ? n : n.parentElement);
         if (el && !window.__rdAdded.includes(el)) window.__rdAdded.push(el);
@@ -106,23 +107,28 @@ READ_NEW_JS = r"""
 (sent) => {
   const norm = s => (s || '').replace(/\s+/g, ' ').trim();
   const sentN = norm(sent);
-  const blocks = new Set();
+  const before = window.__rdBefore || new WeakSet();
+  const roots = new Set();
   for (const el of (window.__rdAdded || [])) {
-    if (!el.isConnected) continue;
-    if (el.closest('textarea, [contenteditable="true"], input, script, style, nav, header')) continue;
-    let b = el;
-    // climb to a block that holds a whole message
-    while (b.parentElement && norm(b.innerText).length < 40 && b.parentElement !== document.body) b = b.parentElement;
-    blocks.add(b);
+    if (!el.isConnected || el === document.body) continue;
+    if (el.closest('textarea, [contenteditable="true"], input, script, style, noscript, nav, header, footer')) continue;
+    let r = el;
+    // climb to the top of the newly added subtree: that is the message bubble
+    while (r.parentElement && r.parentElement !== document.body && !before.has(r.parentElement)) r = r.parentElement;
+    if (before.has(r) && r.children.length > 30) continue;  // an old big container; skip
+    roots.add(r);
   }
   let best = '';
-  for (const b of blocks) {
-    const t = (b.innerText || '').trim();
-    const n = norm(t);
-    if (!n || n === sentN) continue;
-    let clean = t;
-    if (sentN.length > 20 && n.includes(sentN)) clean = t.replace(sent, '').trim();  // container holding both
-    if (norm(clean).length > norm(best).length && norm(clean).length < 60000) best = clean;
+  for (const r of roots) {
+    let t = (r.innerText || '').trim();
+    let n = norm(t);
+    if (!n || n === sentN || (sentN.includes(n) && n.length < sentN.length)) continue;  // our own message
+    if (sentN.length >= 3 && n.includes(sentN)) {  // a wrapper holding both our message and the reply
+      const i = t.indexOf(sent.trim());
+      t = (i >= 0 ? (t.slice(0, i) + t.slice(i + sent.trim().length)) : t.replace(sentN, '')).trim();
+      n = norm(t);
+    }
+    if (n.length > norm(best).length && n.length < 60000) best = t;
   }
   return best;
 }

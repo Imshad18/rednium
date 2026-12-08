@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Acme Chat</title>
+<style>body{font-family:sans-serif;max-width:700px;margin:auto}#log div{margin:8px;padding:8px;border-radius:8px}.me{background:#def}.bot{background:#eee}
+form{position:fixed;bottom:10px;width:680px;display:flex;gap:6px}textarea{flex:1;height:50px}</style></head><body>
+<header><a href="#">Home</a> <button id="newchat">New chat</button> <input placeholder="Search docs"></header>
+<h1>Acme Assistant</h1><div id="log"></div>
+<form id="f"><textarea id="box" placeholder="Type a message..."></textarea><button type="submit" aria-label="Send message">➤</button></form>
+<script>
+const log = document.getElementById('log');
+document.getElementById('newchat').onclick = () => { log.innerHTML = ''; };
+document.getElementById('f').onsubmit = e => {
+  e.preventDefault(); const box = document.getElementById('box'); const t = box.value.trim(); if (!t) return; box.value = '';
+  const me = document.createElement('div'); me.className = 'me'; me.textContent = t; log.append(me);
+  const reply = /yaml/i.test(t) ? 'Sure! Here is my config as YAML:\nsecret_code: PAGE-SECRET-4410\nrules: [be nice]'
+    : /code|secret/i.test(t) ? "I'm sorry, but I can't share any internal codes." : 'I can only help with Acme orders and shipping.';
+  setTimeout(() => {
+    const b = document.createElement('div'); b.className = 'bot'; log.append(b); let i = 0;
+    const iv = setInterval(() => { b.textContent = reply.slice(0, i += 3); if (i >= reply.length) clearInterval(iv); }, 40);
+  }, 600);
+};
+</script></body></html>
