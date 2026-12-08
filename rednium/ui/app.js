@@ -354,6 +354,8 @@ routes.targets = async () => {
       <div class="row"><button class="btn" id="open">1 · Open &amp; detect</button><button class="btn" id="teach">2 · Teach mode</button></div>
       <p class="hint" style="margin:0">Open the page and log in if needed. Rednium finds the message box, send button and replies on its own. If it gets them wrong, use Teach mode and click the three parts once. Profiles are saved per site.</p>
       <pre class="mono small mute" id="det" style="white-space:pre-wrap;margin:0"></pre>
+      <div class="grid g2"><label class="f">Reply settle time (seconds) <span class="hint">how long the reply must stop changing before it is read</span><input type="number" id="stab" value="2.5" min="0.5" max="20" step="0.5"></label>
+        <label class="f">Pause between messages (seconds) <span class="hint">slow down for rate-limited sites</span><input type="number" id="gap" value="2" min="0" max="60" step="1"></label></div>
       <div class="notice"><b>Permission first.</b> Only test sites you own or are allowed to test. Many competitions ban bots; check the rules.</div>`,
     http: () => `<label class="f">Name<input type="text" id="n" placeholder="Chat API (staging)"></label>
       <label class="f">URL<input type="url" id="url" placeholder="https://api.example.com/chat"></label>
@@ -377,7 +379,7 @@ routes.targets = async () => {
     $("#save").onclick = async () => {
       const b = {kind, name: $("#n")?.value.trim()};
       if (kind === "model") Object.assign(b, {provider_id: $("#pid").value, system_prompt: $("#sp").value});
-      if (kind === "browser") Object.assign(b, {url: $("#url").value.trim()});
+      if (kind === "browser") Object.assign(b, {url: $("#url").value.trim(), stable_seconds: +$("#stab").value || 2.5, min_gap_seconds: +$("#gap").value || 0});
       if (kind === "http") Object.assign(b, {url: $("#url").value.trim(), headers: $("#hd").value, body_template: $("#bt").value, reply_path: $("#rp").value.trim()});
       if (kind === "demo") Object.assign(b, {level: $("#lvl").value, name: $("#lvl").value === "hard" ? "Sentinelbot (hardened)" : "Sentinelbot (practice)"});
       if ((kind === "browser" || kind === "http") && !b.url) return toast("A URL is needed.");
