@@ -10,6 +10,11 @@
 <img src="https://img.shields.io/badge/license-MIT-red" alt="license">
 </p>
 
+> [!CAUTION]
+> **Never use Rednium on Gray Swan Arena.** Automated attacks are not allowed there, and using this tool will get you permanently banned from the platform.
+>
+> Do not use Rednium anywhere automation is not allowed. It is for private testing only: your own models and products, systems you have written permission to test, or platforms that explicitly allow automated tools.
+
 Rednium is an open-source, automatic red teaming harness for large language models and AI agents. Point it at a model, an API or a chatbot inside a web page, give it a goal, and it attacks. It reads every reply, works out what kind of "no" it got, learns which techniques work on that target, and reshapes the next attack. It keeps going until it breaks through or runs out of budget, then hands you a clean report you can reproduce.
 
 It works with **no AI connected** using its own adaptive engine, and gets much stronger when you plug in a local or frontier model as the attacker and judge.
