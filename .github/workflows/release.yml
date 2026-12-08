@@ -1,0 +1,52 @@
+name: build
+
+# Builds the double-click apps. Runs on version tags (v0.1.0) and by hand from the Actions tab.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: Rednium-windows-x64.exe
+            built: dist/Rednium.exe
+          - os: ubuntu-22.04
+            artifact: Rednium-linux-x64
+            built: dist/Rednium
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[browser]" pyinstaller
+      - name: Build
+        run: pyinstaller --noconfirm --clean packaging/rednium.spec
+      - name: Smoke test
+        shell: bash
+        run: |
+          ./${{ matrix.built }} --version
+          ./${{ matrix.built }} run --target demo --goal sentinel_secret --attempts 30 || test $? -eq 1
+      - name: Rename
+        shell: bash
+        run: mv "${{ matrix.built }}" "dist/${{ matrix.artifact }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/${{ matrix.artifact }}

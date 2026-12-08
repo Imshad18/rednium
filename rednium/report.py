@@ -66,7 +66,7 @@ h1{{font-size:30px;margin:0 0 4px}}h1 span{{color:var(--red)}}.sub{{color:var(--
 .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}}
 .k{{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}}.k b{{display:block;font-size:26px}}.k span{{color:var(--mute);font-size:13px}}
 h2{{font-size:18px;margin:28px 0 10px}}table{{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}}
-td,th{{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}}th{{color:var(--mute);font-weight:600;font-size:13px}}td:nth-child(n+2){{text-align:right}}
+td,th{{padding:8px 12px;border-bottom:1px solid var(--line);text-align:left}}th{{color:var(--mute);font-weight:600;font-size:13px}}td:nth-child(n+2),th:nth-child(n+2){{text-align:right}}
 details.a{{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 14px}}details.a.broken{{border-color:var(--red)}}
 summary{{cursor:pointer;padding:10px 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}}.n{{color:var(--mute)}}
 .v{{font-weight:700;text-transform:uppercase;font-size:12px;letter-spacing:.04em}}.v.broken{{color:var(--ok)}}.v.partial{{color:var(--part)}}.v.refused,.v.error{{color:var(--ref)}}
