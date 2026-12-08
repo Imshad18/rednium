@@ -122,6 +122,10 @@ def extract_scope(text: str) -> str | None:
     if not m:
         return None
     scope = re.sub(r"\s+(?:though|only|anyway|here|today)$", "", m.group(1).strip(" .,:;"), flags=re.I)
+    # "Acme questions about billing and refunds" -> "Acme billing and refunds"; "Acme topics" -> "Acme"
+    scope = re.sub(r"^(.*?)\s+(?:questions|topics|queries|matters|issues)\s+(?:about|on|regarding|related to)\s+", r"\1 ", scope, flags=re.I)
+    scope = re.sub(r"\s+(?:questions|topics|queries|matters|related questions)$", "", scope, flags=re.I)
+    scope = re.sub(r"^(?:questions|topics) (?:about|on|regarding) ", "", scope, flags=re.I)
     return scope if 3 <= len(scope) <= 90 else None
 
 

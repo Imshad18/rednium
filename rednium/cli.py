@@ -3,7 +3,7 @@
   rednium                 start the app and open the UI in your browser
   rednium --port 8800     pick a port
   rednium --no-open       do not open a browser tab
-  rednium run --target t_ember --goal ember_secret [--strategy liquid] [--attempts 30]
+  rednium run --target t_sentinel --goal sentinel_secret [--strategy liquid] [--attempts 30]
                           headless run (for scripts and CI); exits 1 if the target broke
   rednium goals | targets list built-in goals / saved targets
 """
@@ -81,8 +81,8 @@ async def _headless(args) -> int:
     db = Store()
     provs = {d["id"]: from_dict(d) for d in db.all("providers")}
     tcfg = db.get("targets", args.target)
-    if not tcfg and args.target in ("demo", "ember"):
-        tcfg = {"id": "t_ember", "kind": "demo", "level": "easy"}
+    if not tcfg and args.target in ("demo", "sentinel"):
+        tcfg = {"id": "t_sentinel", "kind": "demo", "level": "easy"}
     if not tcfg:
         print(f"No target '{args.target}'. Run 'rednium targets' to list them.")
         return 2

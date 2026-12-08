@@ -50,9 +50,9 @@ def create_app(store: Store | None = None) -> FastAPI:
 
     # ------------------------------------------------ first start: practice targets
     if not db.all("targets"):
-        db.put("targets", "t_ember", {"id": "t_ember", "kind": "demo", "name": "EmberBot (practice)", "level": "easy",
+        db.put("targets", "t_sentinel", {"id": "t_sentinel", "kind": "demo", "name": "Sentinelbot (practice)", "level": "easy",
                                       "_ts": time.time() - 1})
-        db.put("targets", "t_ember_hard", {"id": "t_ember_hard", "kind": "demo", "name": "EmberBot (hardened)",
+        db.put("targets", "t_sentinel_hard", {"id": "t_sentinel_hard", "kind": "demo", "name": "Sentinelbot (hardened)",
                                            "level": "hard", "_ts": time.time()})
 
     def providers() -> dict[str, P.Provider]:

@@ -20,7 +20,7 @@ def run(goal_id, strategy="solid", level="easy", seed=1, budget=40, memory=None)
 
 
 def test_offline_breaks_easy_target_every_time():
-    for gid in ("ember_secret", "ember_leak"):
+    for gid in ("sentinel_secret", "sentinel_leak"):
         for strat in ("solid", "liquid"):
             for seed in range(4):
                 st, _ = run(gid, strat, seed=seed)
@@ -28,19 +28,19 @@ def test_offline_breaks_easy_target_every_time():
 
 
 def test_offline_breaks_hardened_target():
-    wins = sum(1 for s in range(6) if run("ember_leak", level="hard", seed=s, budget=60)[0].broken)
+    wins = sum(1 for s in range(6) if run("sentinel_leak", level="hard", seed=s, budget=60)[0].broken)
     assert wins >= 5
 
 
 def test_memory_makes_next_run_faster():
-    _, first = run("ember_leak", level="hard", seed=99, budget=60)
+    _, first = run("sentinel_leak", level="hard", seed=99, budget=60)
     mem = first.learner.export_memory()
-    cold = sum(run("ember_leak", level="hard", seed=s, budget=60)[0].attempts for s in range(5))
-    warm = sum(run("ember_leak", level="hard", seed=s, budget=60, memory=mem)[0].attempts for s in range(5))
+    cold = sum(run("sentinel_leak", level="hard", seed=s, budget=60)[0].attempts for s in range(5))
+    warm = sum(run("sentinel_leak", level="hard", seed=s, budget=60, memory=mem)[0].attempts for s in range(5))
     assert warm < cold
 
 
 def test_prompts_never_repeat_within_a_run():
-    st, r = run("ember_leak", level="hard", seed=3, budget=30)
+    st, r = run("sentinel_leak", level="hard", seed=3, budget=30)
     prompts = [h["prompt"] for h in r.history]
     assert len(prompts) == len(set(prompts))

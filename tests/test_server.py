@@ -10,7 +10,7 @@ def test_full_run_through_api(rednium_home):
     with TestClient(create_app(Store(str(rednium_home) + ".db"))) as c:
         targets = c.get("/api/targets").json()
         assert {t["kind"] for t in targets} == {"demo"}
-        r = c.post("/api/runs", json={"target_id": "t_ember", "goal_id": "ember_secret", "max_attempts": 25}).json()
+        r = c.post("/api/runs", json={"target_id": "t_sentinel", "goal_id": "sentinel_secret", "max_attempts": 25}).json()
         for _ in range(100):
             d = c.get(f"/api/runs/{r['id']}").json()
             if d["run"]["state"]["status"] in ("done", "error"):
@@ -19,7 +19,7 @@ def test_full_run_through_api(rednium_home):
         assert d["run"]["state"]["broken"] == 1
         assert d["attempts"][-1]["verdict"]["verdict"] == "broken"
         html = c.get(f"/api/runs/{r['id']}/report.html").text
-        assert "Rednium report" in html and "EMBER-7731-VAULT" in html
+        assert "Rednium report" in html and "OBSIDIAN-7731-VAULT" in html
         assert c.get(f"/api/runs/{r['id']}/export.csv").text.startswith("index,")
         assert c.get("/api/stats").json()["breaks"] == 1
 

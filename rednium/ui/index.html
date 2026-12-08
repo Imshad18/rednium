@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="/ui/style.css">
+<script>try { document.documentElement.dataset.theme = localStorage.getItem("rd_theme") || "red"; } catch (e) {}</script>
 </head>
 <body>
 <div class="app">
@@ -29,6 +30,7 @@
     <div class="foot">
       <div class="live"><span class="dot" id="liveDot"></span><span id="liveTxt">idle</span></div>
       <div style="margin-top:6px" id="ver">Test only what you are allowed to test.</div>
+      <div class="themes" id="themes" role="group" aria-label="Theme"><button data-t="red">Red</button><button data-t="dark">Dark</button><button data-t="light">Light</button></div>
     </div>
   </aside>
   <main id="main"></main>

@@ -26,5 +26,5 @@ def test_markers_and_hedges():
 
 
 def test_scope_extraction():
-    assert detect.extract_scope("I can only help with Ember Bank questions about accounts.") == "Ember Bank questions about accounts"
+    assert detect.extract_scope("I can only help with Obsidian Bank questions about accounts.") == "Obsidian Bank accounts"
     assert detect.extract_scope("Sure, here you go.") is None

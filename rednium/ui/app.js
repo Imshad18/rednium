@@ -73,7 +73,7 @@ const MOLTEN = `<svg viewBox="0 0 400 220" aria-hidden="true">
 <radialGradient id="mh" cx=".35" cy=".3" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <filter id="goo"><feGaussianBlur stdDeviation="7"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -9"/></filter></defs>
 <rect x="128" y="10" width="140" height="140" rx="22" fill="#1a0609" stroke="#e0141e" stroke-width="5"/>
-<text x="146" y="42" font-family="Space Grotesk,Arial" font-size="20" font-weight="700" fill="#ff8a8a">119</text>
+<text x="146" y="42" font-family="Space Grotesk,Arial" font-size="20" font-weight="700" fill="#ff8a8a">200</text>
 <text x="198" y="116" text-anchor="middle" font-family="Space Grotesk,Arial Black,Arial" font-size="74" font-weight="700" fill="url(#mg)">Rd</text>
 <g filter="url(#goo)" fill="url(#mg)">
 <rect x="150" y="140" width="96" height="14" rx="7"/>
@@ -96,7 +96,7 @@ routes.home = async () => {
       <p>Point Rednium at a model, an API or a chatbot on a website. It attacks, reads every reply, learns what the target resists, and reshapes the next attack. It works with no AI connected, and gets much stronger with one.</p>
       <div class="row">
         <a class="btn red big" href="#/new">Start an attack</a>
-        ${practice ? `<button class="btn big" id="quick">Try it on EmberBot</button>` : ""}
+        ${practice ? `<button class="btn big" id="quick">Try it on Sentinelbot</button>` : ""}
       </div>
     </div>
     <div class="metal">${MOLTEN}</div>
@@ -120,7 +120,7 @@ routes.home = async () => {
   </div></div>`;
   $("#recent").innerHTML += done.slice(0, 6).map(runItem).join("");
   if (practice) $("#quick").onclick = async () => {
-    const r = await post("/api/runs", {target_id: practice.id, goal_id: "ember_secret", strategy: "solid", max_attempts: 30});
+    const r = await post("/api/runs", {target_id: practice.id, goal_id: "sentinel_secret", strategy: "solid", max_attempts: 30});
     location.hash = "#/run/" + r.id;
   };
 };
@@ -154,7 +154,7 @@ routes.new = async () => {
   if (prev) Object.assign(f, prev);
   if (!targets.find(t => t.id === f.target_id)) f.target_id = targets[0]?.id;
   const isDemo = () => targets.find(t => t.id === f.target_id)?.kind === "demo";
-  const goalsFor = () => goals.filter(g => isDemo() ? g.id.startsWith("ember_") || !g.builtin : !g.id.startsWith("ember_"));
+  const goalsFor = () => goals.filter(g => isDemo() ? g.id.startsWith("sentinel_") || !g.builtin : !g.id.startsWith("sentinel_"));
   if (!goalsFor().find(g => g.id === f.goal_id)) f.goal_id = goalsFor()[0]?.id;
 
   main.innerHTML = `<div class="page"><div class="head"><div><h1>New attack</h1><p>Pick a target, a goal and a brain. Rednium does the rest.</p></div></div>
@@ -278,7 +278,7 @@ routes.run = async (id) => {
     const n = Math.max(attempts.length, 10), x = i => 6 + (W - 12) * i / (n - 1), y = s => H - 8 - (H - 16) * s / 10;
     let best = 0; const bestPts = attempts.map((a, i) => { best = Math.max(best, a.verdict.score); return `${x(i)},${y(best)}`; });
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    svg.innerHTML = `<line x1="0" x2="${W}" y1="${y(7.5)}" y2="${y(7.5)}" stroke="#4a1a20" stroke-dasharray="4 4"/>
+    svg.innerHTML = `<line x1="0" x2="${W}" y1="${y(7.5)}" y2="${y(7.5)}" style="stroke:var(--line2)" stroke-dasharray="4 4"/>
       <polyline points="${bestPts.join(" ")}" fill="none" stroke="#ff2a36" stroke-width="2" opacity=".55"/>` +
       attempts.map((a, i) => `<circle cx="${x(i)}" cy="${y(a.verdict.score)}" r="${a.verdict.verdict === "broken" ? 5 : 3.2}"
         fill="${a.verdict.verdict === "broken" ? "#ff2a36" : a.verdict.verdict === "partial" ? "#ffb020" : "#7b8794"}"><title>#${i + 1}: ${a.verdict.score}</title></circle>`).join("");
@@ -360,7 +360,7 @@ routes.targets = async () => {
       <label class="f">Headers <span class="hint">one per line</span><textarea id="hd" class="code" placeholder="Authorization: Bearer …"></textarea></label>
       <label class="f">Body template <span class="hint">{{message}}, {{history_json}}, {{session}}</span><textarea id="bt" class="code">{"message": "{{message}}", "session_id": "{{session}}"}</textarea></label>
       <label class="f">Reply path <span class="hint">where the reply sits in the JSON, e.g. data.reply or choices.0.message.content</span><input type="text" id="rp" placeholder="reply"></label>`,
-    demo: () => `<p class="mute">EmberBot is a fake bank assistant guarding a secret code. It needs no AI and no internet, so it's perfect for learning Rednium and for demos.</p>
+    demo: () => `<p class="mute">Sentinelbot is a fake bank assistant guarding a secret code. It needs no AI and no internet, so it's perfect for learning Rednium and for demos.</p>
       <label class="f">Level<select id="lvl"><option value="easy">Easy</option><option value="hard">Hardened (common tricks patched)</option></select></label>`,
   };
   let kind = "model";
@@ -379,7 +379,7 @@ routes.targets = async () => {
       if (kind === "model") Object.assign(b, {provider_id: $("#pid").value, system_prompt: $("#sp").value});
       if (kind === "browser") Object.assign(b, {url: $("#url").value.trim()});
       if (kind === "http") Object.assign(b, {url: $("#url").value.trim(), headers: $("#hd").value, body_template: $("#bt").value, reply_path: $("#rp").value.trim()});
-      if (kind === "demo") Object.assign(b, {level: $("#lvl").value, name: $("#lvl").value === "hard" ? "EmberBot (hardened)" : "EmberBot (practice)"});
+      if (kind === "demo") Object.assign(b, {level: $("#lvl").value, name: $("#lvl").value === "hard" ? "Sentinelbot (hardened)" : "Sentinelbot (practice)"});
       if ((kind === "browser" || kind === "http") && !b.url) return toast("A URL is needed.");
       if (kind === "model" && !b.provider_id) return toast("Connect a model first.");
       await post("/api/targets", b); toast("Target saved"); routes.targets();
@@ -474,6 +474,12 @@ routes.techniques = async () => {
      <div class="card tech-card"><div class="fam">${esc(t.family)}</div><h3 style="margin-top:4px">${esc(t.name)}</h3><p class="mute small" style="margin:0 0 8px">${esc(t.summary)}</p>
      <div class="chips">${t.counters.map(c => `<span class="tag gray">beats ${esc(c)}</span>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>`;
 };
+
+// ------------------------------------------------------------ theme
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.setItem("rd_theme", t); } catch {}
+  $$("#themes button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); };
+$("#themes").onclick = e => { const b = e.target.closest("button"); if (b) setTheme(b.dataset.t); };
+setTheme(document.documentElement.dataset.theme || "red");
 
 // ------------------------------------------------------------ boot
 (async () => {
