@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rednium"
+version = "0.1.0"
+description = "Rednium: the adaptive AI red teamer. It adapts until it breaks through."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Mohammad Shadab Shaikh", email = "imshad18@users.noreply.github.com" }]
+requires-python = ">=3.10"
+keywords = ["ai-security", "red-teaming", "llm", "jailbreak", "prompt-injection", "ai-safety", "pentest"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Security",
+]
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "httpx>=0.27",
+  "pyyaml>=6.0",
+  "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.42"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "playwright>=1.42", "pyinstaller>=6.3"]
+
+[project.scripts]
+rednium = "rednium.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Imshad18/rednium"
+Issues = "https://github.com/Imshad18/rednium/issues"
+
+[tool.setuptools.packages.find]
+include = ["rednium*"]
+
+[tool.setuptools.package-data]
+rednium = ["ui/**/*", "data/**/*", "profiles/**/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

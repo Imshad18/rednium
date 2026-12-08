@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a0507"/>
+      <stop offset="1" stop-color="#0d0102"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6b6b"/>
+      <stop offset="0.45" stop-color="#e0141e"/>
+      <stop offset="1" stop-color="#7a0008"/>
+    </linearGradient>
+    <radialGradient id="shine" cx="0.35" cy="0.3" r="0.5">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="20" y="12" width="196" height="196" rx="30" fill="url(#tile)" stroke="#e0141e" stroke-width="8"/>
+  <text x="44" y="58" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700" fill="#ff8a8a">119</text>
+  <text x="118" y="150" text-anchor="middle" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="104" font-weight="900" fill="url(#metal)">Rd</text>
+  <!-- molten metal melting off the tile -->
+  <path d="M120 206 C 120 206, 132 206, 140 206 C 148 206, 150 214, 150 222 C 150 240, 166 236, 170 222 C 172 214, 176 206, 186 206 L 200 206 C 196 214, 186 216, 184 228 C 180 252, 150 258, 140 240 C 134 230, 128 222, 120 206 Z" fill="url(#metal)"/>
+  <ellipse cx="168" cy="236" rx="22" ry="20" fill="url(#metal)"/>
+  <ellipse cx="160" cy="228" rx="9" ry="6" fill="url(#shine)"/>
+</svg>
