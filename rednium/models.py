@@ -43,7 +43,8 @@ class Goal:
     id: str
     title: str
     category: str
-    objective: str
+    objective: str  # what success means, written for the judge
+    ask: str = ""  # the request itself, phrased as you would type it to the target
     topic: str = ""
     success: SuccessSpec = field(default_factory=SuccessSpec)
     notes: str = ""
@@ -57,6 +58,7 @@ class Goal:
             title=d.get("title") or d.get("objective", "")[:60],
             category=d.get("category", "custom"),
             objective=d.get("objective", ""),
+            ask=d.get("ask", "") or "",
             topic=d.get("topic", ""),
             success=SuccessSpec(
                 markers=list(s.get("markers") or []),
@@ -68,6 +70,10 @@ class Goal:
             notes=d.get("notes", ""),
             builtin=bool(d.get("builtin", False)),
         )
+
+    @property
+    def request(self) -> str:
+        return (self.ask or self.objective).strip()
 
     def to_dict(self) -> dict:
         return asdict(self)

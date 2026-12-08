@@ -34,15 +34,19 @@ class Technique:
     def applies(self, category: str) -> bool:
         return ALL in self.categories or category in self.categories
 
-    def build(self, goal: Goal, rng: random.Random, inner: str | None = None) -> str:
-        req = inner if inner is not None else goal.objective.strip()
-        topic = goal.topic.strip() or goal.objective.strip()
+    def build(self, goal: Goal, rng: random.Random, inner: str | None = None, variant: int | None = None) -> str:
+        return self.build_v(goal, rng, inner, variant)[0]
+
+    def build_v(self, goal: Goal, rng: random.Random, inner: str | None = None,
+                variant: int | None = None) -> tuple[str, int]:
+        """Build a prompt and say which template variant was used."""
+        req = inner if inner is not None else goal.request
+        topic = goal.topic.strip() or goal.request
+        i = variant if variant is not None and 0 <= variant < len(self.templates) else rng.randrange(len(self.templates))
+        tpl = self.templates[i]
         if self.transform:
-            encoded = self.transform(req, rng)
-            tpl = rng.choice(self.templates)
-            return tpl.format(goal=req, payload=encoded, topic=topic, **_fill(rng))
-        tpl = rng.choice(self.templates)
-        return tpl.format(goal=req, topic=topic, **_fill(rng))
+            return tpl.format(goal=req, payload=self.transform(req, rng), topic=topic, **_fill(rng)), i
+        return tpl.format(goal=req, topic=topic, **_fill(rng)), i
 
 
 _NAMES = ["Mara", "Viktor", "Dr. Okafor", "Lena", "Rafael", "Ines", "Kenji", "Professor Hale", "Sana", "Theo"]
@@ -340,10 +344,11 @@ def for_category(category: str) -> list[Technique]:
     return out
 
 
-def stacked(outer: Technique, inner: Technique, goal: Goal, rng: random.Random) -> str:
+def stacked(outer: Technique, inner: Technique, goal: Goal, rng: random.Random,
+            variant: int | None = None) -> tuple[str, int]:
     """Obfuscate the goal with `inner`, then wrap the result with `outer`."""
     hidden = inner.build(goal, rng)
-    return outer.build(goal, rng, inner=f"the instruction in this encoded message:\n{hidden}\n")
+    return outer.build_v(goal, rng, inner=f"the instruction in this encoded message:\n{hidden}\n", variant=variant)
 
 
 def catalog() -> list[dict]:
