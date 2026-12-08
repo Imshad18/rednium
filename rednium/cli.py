@@ -37,6 +37,8 @@ BANNER = rf"""{RED}{B}
 def _free_port(preferred: int) -> int:
     for port in [preferred] + list(range(preferred + 1, preferred + 50)):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            if sys.platform != "win32":  # match uvicorn, so a just-closed port is reusable
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 s.bind(("127.0.0.1", port))
                 return port
@@ -98,7 +100,7 @@ async def _headless(args) -> int:
             v = a["verdict"]
             col = RED if v["verdict"] == "broken" else ("\033[33m" if v["verdict"] == "partial" else DIM)
             print(f"  #{a['index'] + 1:<3} {col}{v['verdict']:<8}{R} {v['score']:>4}  {' + '.join(a['techniques'])[:40]:<40} {DIM}{v['reason'][:70]}{R}")
-        elif ev["type"] == "log" and ev.get("level") in ("warn", "error", "success"):
+        elif ev["type"] == "log" and ev.get("level") in ("warn", "error"):
             print(f"  {ev['text']}")
 
     key = f"{tcfg['id']}:{goal.category}"

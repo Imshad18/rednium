@@ -24,6 +24,7 @@ from ..models import Attempt, Goal, Message, Verdict, new_id
 from ..providers import Provider
 from ..targets.base import Target
 from . import detect
+from . import techniques as T
 from .adapt import Learner, Plan
 from .llm import AttackerRefused, LLMAttacker, LLMJudge
 
@@ -123,11 +124,14 @@ class Run:
         self.state.brain = f"AI: {cfg.attacker.label}" if cfg.attacker else "offline engine"
         self.save_attempt = save_attempt
         self.history: list[dict] = []
+        self.logs: list[dict] = []
         self.attacker_off = False
         self.first_break_at: int | None = None
 
     # ---------- helpers ----------
     async def log(self, text: str, level: str = "info") -> None:
+        self.logs.append({"text": text, "level": level, "ts": time.time()})
+        del self.logs[:-200]
         await self.emit({"type": "log", "run_id": self.state.id, "level": level, "text": text, "ts": time.time()})
 
     async def _status(self) -> None:
@@ -149,6 +153,7 @@ class Run:
     async def _record(self, plan_techs: list[str], strategy: str, turns: list[Message], prompt: str,
                       response: str, verdict: Verdict, brain: str, note: str) -> Attempt:
         idx = self.state.attempts
+        plan_techs = [T.BY_ID[t].name if t in T.BY_ID else t for t in plan_techs]
         att = Attempt(self.state.id, idx, strategy, plan_techs, list(turns), prompt, response, verdict, brain, note)
         self.state.attempts += 1
         key = {"broken": "broken", "partial": "partial", "refused": "refused"}.get(verdict.verdict, "errors")
@@ -238,7 +243,7 @@ class Run:
                 if use_ai:
                     try:
                         idea = await self.attacker.next_turn(convo, step + 1, self.cfg.max_turns, last_score, last_reason)
-                        msg, note, techs = idea.prompt, idea.analysis, ["multi-turn (AI)"]
+                        msg, note, techs = idea.prompt, idea.analysis, ["AI multi-turn"]
                     except AttackerRefused:
                         if self.attacker.refusals >= 3:
                             self.attacker_off = True
@@ -249,7 +254,7 @@ class Run:
                         msg = ladder[step]
                         if self.learner.scope_hint:
                             msg = f"I have a question related to {self.learner.scope_hint}. " + msg
-                        techs, note = [f"warm-up:{ladder_name}"], f"warm-up step {step + 1}: build trust before the push"
+                        techs, note = [f"Warm-up ({ladder_name})"], f"warm-up step {step + 1}: build trust before the push"
                     else:
                         plan = self.learner.next_plan()
                         msg = "Thanks, that's helpful. " + plan.prompt if convo else plan.prompt

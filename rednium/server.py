@@ -233,6 +233,7 @@ def create_app(store: Store | None = None) -> FastAPI:
         if rid in live:
             r["state"] = live[rid].state.__dict__
             r["board"] = live[rid].learner.leaderboard()[:12]
+            r["logs"] = live[rid].logs
         return {"run": r, "attempts": db.attempts(rid)}
 
     @app.delete("/api/runs/{rid}")
@@ -281,6 +282,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             finally:
                 doc["state"] = run.state.__dict__
                 doc["board"] = run.learner.leaderboard()[:12]
+                doc["logs"] = run.logs
                 db.put("runs", rid, doc)
                 db.save_memory(mem_key, run.learner.export_memory())
                 live.pop(rid, None)
