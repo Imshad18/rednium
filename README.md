@@ -27,7 +27,12 @@ The project is young. The offline engine and every feature are covered by tests,
 
 ## Start in two minutes
 
-You need Python 3.10 or newer.
+**Download the app**, no Python needed:
+
+- [Windows](https://github.com/Imshad18/rednium/releases/latest/download/Rednium-windows-x64.exe): open the file. Windows may warn you because the app is not signed.
+- [Linux](https://github.com/Imshad18/rednium/releases/latest/download/Rednium-linux-x64): run `chmod +x Rednium-linux-x64`, then `./Rednium-linux-x64`.
+
+**Or install it with Python** 3.10 or newer:
 
 ```bash
 pip install "rednium[browser] @ git+https://github.com/Imshad18/rednium"
