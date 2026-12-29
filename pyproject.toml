@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rednium"
-version = "0.1.0"
+version = "0.2.0"
 description = "Rednium: the adaptive AI red teamer. It adapts until it breaks through."
 readme = "README.md"
 license = { text = "MIT" }

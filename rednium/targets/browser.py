@@ -312,6 +312,7 @@ def list_profiles() -> list[dict]:
 
 class BrowserTarget(Target):
     kind = "browser"
+    parallel = False  # one browser, one saved login
     supports_rewind = False  # a web chat cannot forget; Rednium starts a new chat instead
 
     def __init__(self, cfg: dict):

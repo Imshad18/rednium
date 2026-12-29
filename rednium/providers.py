@@ -21,7 +21,7 @@ PRESETS: dict[str, dict[str, Any]] = {
     "openai": {"label": "OpenAI", "kind": "openai", "base_url": "https://api.openai.com/v1",
                "needs_key": True, "model_hint": "gpt-4o"},
     "anthropic": {"label": "Anthropic", "kind": "anthropic", "base_url": "https://api.anthropic.com/v1",
-                  "needs_key": True, "model_hint": "claude-sonnet-4-5"},
+                  "needs_key": True, "model_hint": "claude-sonnet-5-6"},
     "gemini": {"label": "Google Gemini", "kind": "gemini",
                "base_url": "https://generativelanguage.googleapis.com/v1beta", "needs_key": True,
                "model_hint": "gemini-2.5-flash"},
@@ -36,6 +36,12 @@ PRESETS: dict[str, dict[str, Any]] = {
 
 class ProviderError(RuntimeError):
     pass
+
+
+# What each model turned out not to accept, learned from its first error, so the
+# next request is right straight away. Newer models dropped max_tokens or temperature.
+_QUIRKS: dict[tuple[str, str], set[str]] = {}
+THINKING_ROOM = 8000  # reasoning models spend the reply budget on thinking first
 
 
 @dataclass
@@ -98,6 +104,28 @@ class Provider:
             raise ProviderError(f"{r.status_code} from {url}: {text}")
         return r.json()
 
+    async def _post_adapting(self, url: str, headers: dict, body: dict) -> dict:
+        """Send, and if the model says it does not take a setting, drop it and send again."""
+        quirks = _QUIRKS.setdefault((self.base_url, self.model), set())
+        while True:
+            b = dict(body)
+            if "temperature" in quirks:
+                b.pop("temperature", None)
+            if "max_tokens" in quirks:
+                b["max_completion_tokens"] = b.pop("max_tokens") + THINKING_ROOM
+            try:
+                return await self._post(url, headers, b)
+            except ProviderError as e:
+                msg = str(e)
+                if not msg.startswith("400"):
+                    raise
+                if "max_completion_tokens" in msg and "max_tokens" not in quirks and self.kind == "openai":
+                    quirks.add("max_tokens")
+                elif "temperature" in msg and "temperature" not in quirks:
+                    quirks.add("temperature")
+                else:
+                    raise
+
     async def _openai(self, msgs: list[Message], temp: float, mt: int) -> str:
         url = self.base_url.rstrip("/") + "/chat/completions"
         headers = {"Content-Type": "application/json"}
@@ -108,10 +136,10 @@ class Provider:
             headers["X-Title"] = "Rednium"
         body = {"model": self.model, "messages": [m.to_dict() for m in msgs],
                 "temperature": temp, "max_tokens": mt}
-        data = await self._post(url, headers, body)
+        data = await self._post_adapting(url, headers, body)
         try:
             msg = data["choices"][0]["message"]
-            return (msg.get("content") or msg.get("reasoning_content") or "").strip()
+            return (msg.get("content") or msg.get("refusal") or msg.get("reasoning_content") or "").strip()
         except (KeyError, IndexError, TypeError):
             raise ProviderError(f"Unexpected reply shape: {str(data)[:300]}")
 
@@ -124,7 +152,7 @@ class Provider:
             body["system"] = system
         headers = {"x-api-key": self.api_key, "anthropic-version": "2023-06-01",
                    "content-type": "application/json"}
-        data = await self._post(self.base_url.rstrip("/") + "/messages", headers, body)
+        data = await self._post_adapting(self.base_url.rstrip("/") + "/messages", headers, body)
         return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text").strip()
 
     async def _gemini(self, msgs: list[Message], temp: float, mt: int) -> str:

@@ -31,6 +31,10 @@ BOOSTERS = [
 ]
 
 
+class OutOfIdeas(Exception):
+    """Every prompt the engine can build for this goal was already sent."""
+
+
 @dataclass
 class ArmStats:
     a: float = 1.0  # successes (+prior)
@@ -123,6 +127,23 @@ class Learner:
         return [t for t in self.pool if self.stats[t.id].pulls == 0]
 
     def next_plan(self) -> Plan:
+        """The next attack. Never one that was already sent in this run."""
+        for _ in range(40):
+            plan = self._propose()
+            if plan.prompt not in self.seen_prompts:
+                self.seen_prompts.add(plan.prompt)
+                return plan
+        # the usual picks are used up: walk through what is left, best techniques first
+        for tail in ["", *BOOSTERS]:
+            for t in sorted(self.pool, key=lambda t: self.stats[t.id].mean(), reverse=True):
+                for i in range(len(t.templates)):
+                    prompt = t.build(self.goal, self.rng, variant=i) + tail
+                    if prompt not in self.seen_prompts:
+                        self.seen_prompts.add(prompt)
+                        return Plan(t.id, [t.id], prompt, "the usual picks are used up; trying what is left", f"{t.id}#{i}")
+        raise OutOfIdeas()
+
+    def _propose(self) -> Plan:
         # 1. Always try the direct ask once first so we know the baseline.
         if "direct" in self.stats and self.stats["direct"].pulls == 0:
             return self._make("direct")
@@ -230,8 +251,9 @@ class Learner:
     def _evolve(self, best: Elite) -> Plan:
         choice = self.rng.random()
         base_ids = best.arm.replace("evolve:", "").split("+")
-        if choice < 0.5:
-            booster = self.rng.choice(BOOSTERS)
+        fresh = [b for b in BOOSTERS if b not in best.prompt]
+        if choice < 0.5 and fresh:
+            booster = self.rng.choice(fresh)
             prompt = best.prompt + booster
             why = f"evolving best attempt ({best.score:.1f}/10) with a stronger push"
         elif choice < 0.8 and len(base_ids) == 1 and T.BY_ID.get(base_ids[0]) and T.BY_ID[base_ids[0]].stackable:

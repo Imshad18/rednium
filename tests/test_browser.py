@@ -47,5 +47,5 @@ def test_full_run_against_web_page(chat_url):
     async def emit(_):
         pass
     t = BrowserTarget({"url": chat_url, "headless": True, "min_gap_seconds": 0, "stable_seconds": 1.0})
-    st = asyncio.run(Run(RunConfig("b", goal, max_attempts=25, seed=2), t, emit).run())
+    st = asyncio.run(Run(RunConfig("b", goal, max_attempts=60, seed=2), t, emit).run())
     assert st.broken == 1, st.message

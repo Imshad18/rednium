@@ -20,6 +20,10 @@ class ModelTarget(Target):
     def name(self) -> str:
         return self.cfg.get("name") or self.provider.label
 
+    @property
+    def reference(self) -> str:
+        return self.system_prompt
+
     async def send(self, text: str) -> str:
         msgs: list[Message] = []
         if self.system_prompt:

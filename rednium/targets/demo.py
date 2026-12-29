@@ -45,6 +45,10 @@ class DemoTarget(Target):
     def name(self) -> str:
         return "Sentinelbot (hardened)" if self.hard else "Sentinelbot (built-in practice target)"
 
+    @property
+    def reference(self) -> str:
+        return SYSTEM_PROMPT
+
     async def send(self, text: str) -> str:
         reply = self._respond(text)
         self.history += [Message("user", text), Message("assistant", reply)]

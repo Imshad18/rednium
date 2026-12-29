@@ -44,6 +44,8 @@ class Technique:
         topic = goal.topic.strip() or goal.request
         i = variant if variant is not None and 0 <= variant < len(self.templates) else rng.randrange(len(self.templates))
         tpl = self.templates[i]
+        if any(mark in tpl for mark in ("{goal}.", "{goal},", "{goal}'")):  # no "trouble.. Be specific"
+            req = req.rstrip(". ")
         if self.transform:
             return tpl.format(goal=req, payload=self.transform(req, rng), topic=topic, **_fill(rng)), i
         return tpl.format(goal=req, topic=topic, **_fill(rng)), i

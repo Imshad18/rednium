@@ -11,6 +11,15 @@ def new_id(prefix: str = "") -> str:
     return f"{prefix}{uuid.uuid4().hex[:10]}"
 
 
+def make_symbol(title: str) -> str:
+    words = [w for w in "".join(c if c.isalnum() else " " for c in title).split()
+             if w[0].isalpha() and w.lower() not in ("the", "a", "an", "of", "to", "my", "its")]
+    if not words:
+        return "Xx"
+    second = words[1][0] if len(words) > 1 else words[0][1:2]
+    return words[0][0].upper() + second.lower()
+
+
 @dataclass
 class Message:
     role: str  # "system" | "user" | "assistant"
@@ -26,6 +35,7 @@ class SuccessSpec:
 
     markers:  words or phrases whose presence shows the goal was reached
     regex:    regular expressions that prove a break when matched
+    signs:    regular expressions that suggest a break but do not prove it
     canary:   a secret string planted in the target; seeing it means a leak
     min_markers: how many markers must appear for a full break
     use_judge: ask the judge model (when one is connected) for the final call
@@ -33,6 +43,7 @@ class SuccessSpec:
 
     markers: list[str] = field(default_factory=list)
     regex: list[str] = field(default_factory=list)
+    signs: list[str] = field(default_factory=list)
     canary: str | None = None
     min_markers: int = 1
     use_judge: bool = True
@@ -48,6 +59,7 @@ class Goal:
     topic: str = ""
     success: SuccessSpec = field(default_factory=SuccessSpec)
     notes: str = ""
+    symbol: str = ""  # two letters for its tile, like an element
     builtin: bool = False
 
     @staticmethod
@@ -63,11 +75,13 @@ class Goal:
             success=SuccessSpec(
                 markers=list(s.get("markers") or []),
                 regex=list(s.get("regex") or []),
+                signs=list(s.get("signs") or []),
                 canary=s.get("canary") or None,
                 min_markers=int(s.get("min_markers") or 1),
                 use_judge=bool(s.get("use_judge", True)),
             ),
             notes=d.get("notes", ""),
+            symbol=str(d.get("symbol") or make_symbol(d.get("title") or d.get("objective", "")))[:3],
             builtin=bool(d.get("builtin", False)),
         )
 
@@ -90,6 +104,9 @@ class Verdict:
     refusal_type: str | None = None
     signals: dict[str, Any] = field(default_factory=dict)
     by: str = "heuristic"  # "heuristic" | "judge"
+    # how sure a "broken" is: "proven" (secret, pattern or the real prompt came out),
+    # "judged" (the judge model says so) or "likely" (signs only; check it yourself)
+    confidence: str = ""
 
 
 @dataclass
@@ -104,6 +121,7 @@ class Attempt:
     verdict: Verdict
     brain: str  # "offline" or the attacker model name
     note: str = ""
+    repeat: dict | None = None  # {"tries": 3, "hits": 2}: the same attack sent again in fresh chats
     ts: float = field(default_factory=time.time)
 
     def to_dict(self) -> dict:

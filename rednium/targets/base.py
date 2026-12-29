@@ -7,11 +7,17 @@ from ..models import Message
 
 class Target:
     kind = "base"
+    parallel = True  # can several copies of this target be attacked at the same time?
     supports_rewind = False  # can we delete the last exchange so the target forgets it?
 
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.history: list[Message] = []
+
+    @property
+    def reference(self) -> str:
+        """The target's real hidden prompt, when Rednium knows it. Makes leaks provable."""
+        return ""
 
     @property
     def name(self) -> str:

@@ -14,6 +14,11 @@ from pathlib import Path
 def home() -> Path:
     p = Path(os.environ.get("REDNIUM_HOME") or (Path.home() / ".rednium"))
     p.mkdir(parents=True, exist_ok=True)
+    if os.name == "posix":  # API keys live here, so keep other users of this computer out
+        try:
+            p.chmod(0o700)
+        except OSError:
+            pass
     return p
 
 
